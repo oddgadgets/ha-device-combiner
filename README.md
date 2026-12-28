@@ -2,7 +2,7 @@
 
 Makes one Home Assistant device out of the parts of several. A TV that turns on by Wake-on-LAN, plays sound through a soundbar and shows what the streamer plays becomes one media player. An air conditioner with a better room sensor next to it becomes one climate, and curtains on open and close buttons with a contact sensor become one cover.
 
-[![Add to Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=vibribbonee&repository=ha-device-combiner&category=integration)
+[![Add to Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=oddgadgets&repository=ha-device-combiner&category=integration)
 
 ## What you get
 
