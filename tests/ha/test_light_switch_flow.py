@@ -155,3 +155,17 @@ async def test_configure_can_clear_a_role(hass):
     await hass.async_block_till_done()
     combiner = hass.config_entries.async_get_entry(entry.entry_id).runtime_data
     assert combiner.roles["power_state"] == [], "a cleared role stays cleared"
+
+
+async def test_a_cleared_role_is_not_offered_again(hass):
+    hass.states.async_set(PLUG_A, "off")
+    hass.states.async_set(PLUG_B, "off")
+    entry, _ = await _setup(hass, {"kind": "switch", "power_on": [PLUG_A], "power_state": [PLUG_B],
+                                   "power_on_wait": 0, "hide_parts": True})
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"power_on": [PLUG_A]})
+    await hass.config_entries.options.async_configure(result["flow_id"], {"hide_parts": False})
+    await hass.async_block_till_done()
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    shown = str({str(k): (k.description, k.default) for k in result["data_schema"].schema if k == "power_state"})
+    assert PLUG_B not in shown

@@ -227,7 +227,8 @@ class DeviceCombinerOptionsFlow(config_entries.OptionsFlow):
         self._options: dict[str, Any] = {}
 
     def _current(self) -> dict:
-        return {**self.config_entry.data, **self.config_entry.options}
+        # What it runs on: options replace the setup answers, so a cleared role stays cleared.
+        return dict(self.config_entry.options or self.config_entry.data)
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None):
         kind = self.config_entry.data[CONF_KIND]
