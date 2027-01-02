@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="372" viewBox="0 0 760 372" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<rect width="760" height="372" rx="14" fill="#ffffff"/>
+<text x="28" y="40" font-size="19" font-weight="600" fill="#1c1c1c">Four parts, one TV</text>
+<text x="28" y="62" font-size="14" fill="#5f6368">Each job comes from the part that does it best.</text>
+<rect x="28" y="86" width="300" height="48" rx="8" fill="#f4f5f7" stroke="#d9dce1"/>
+<text x="44" y="106" font-size="15" font-weight="600" fill="#1c1c1c">Wake-on-LAN</text>
+<text x="44" y="124" font-size="13" fill="#5f6368">Turn on with</text>
+<path d="M328 110.0 C 400 110.0, 420 203.0, 482 203.0" fill="none" stroke="#9aa0a6" stroke-width="1.5"/>
+<rect x="28" y="148" width="300" height="48" rx="8" fill="#f4f5f7" stroke="#d9dce1"/>
+<text x="44" y="168" font-size="15" font-weight="600" fill="#1c1c1c">TV</text>
+<text x="44" y="186" font-size="13" fill="#5f6368">Turn off with · Input from</text>
+<path d="M328 172.0 C 400 172.0, 420 203.0, 482 203.0" fill="none" stroke="#9aa0a6" stroke-width="1.5"/>
+<rect x="28" y="210" width="300" height="48" rx="8" fill="#f4f5f7" stroke="#d9dce1"/>
+<text x="44" y="230" font-size="15" font-weight="600" fill="#1c1c1c">Soundbar</text>
+<text x="44" y="248" font-size="13" fill="#5f6368">Volume from</text>
+<path d="M328 234.0 C 400 234.0, 420 203.0, 482 203.0" fill="none" stroke="#9aa0a6" stroke-width="1.5"/>
+<rect x="28" y="272" width="300" height="48" rx="8" fill="#f4f5f7" stroke="#d9dce1"/>
+<text x="44" y="292" font-size="15" font-weight="600" fill="#1c1c1c">Streamer</text>
+<text x="44" y="310" font-size="13" fill="#5f6368">Media from, on HDMI 2</text>
+<path d="M328 296.0 C 400 296.0, 420 203.0, 482 203.0" fill="none" stroke="#9aa0a6" stroke-width="1.5"/>
+<path d="M482 198.0 L490 203.0 L482 208.0z" fill="#9aa0a6"/>
+<rect x="492" y="141.0" width="240" height="124" rx="12" fill="#e8f3fd" stroke="#1e88e5" stroke-width="1.5"/>
+<text x="612" y="173.0" font-size="13" fill="#1565c0" text-anchor="middle">media_player.living_room_tv</text>
+<text x="612" y="205.0" font-size="20" font-weight="600" fill="#1c1c1c" text-anchor="middle">Living room TV</text>
+<text x="612" y="231.0" font-size="13" fill="#5f6368" text-anchor="middle">on · HDMI 2 · volume 24</text>
+<text x="612" y="249.0" font-size="13" fill="#5f6368" text-anchor="middle">playing: Long Summer Evening</text>
+<text x="28" y="352" font-size="12" fill="#5f6368">When the soundbar is off, volume falls back to the TV. The parts are hidden from entity lists while they belong to it.</text>
+</svg>

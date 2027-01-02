@@ -4,6 +4,8 @@ Makes one Home Assistant device out of the parts of several. A TV that turns on 
 
 [![Add to Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=oddgadgets&repository=ha-device-combiner&category=integration)
 
+![Wake-on-LAN, the TV, a soundbar and a streamer combined into one media player: each does the job it's best at](docs/one-tv.svg)
+
 ## What you get
 
 - **One control:** a media player, light, climate, fan, cover or switch.
