@@ -61,12 +61,12 @@
       "extras": {
         "title": "Extras",
         "data": {
-          "extras": "Extra entities",
+          "extras": "Also show",
           "hide_parts": "Hide the parts"
         },
         "data_description": {
-          "extras": "Shown on this device too.",
-          "hide_parts": "From entity lists, while they're part of this device."
+          "extras": "Other switches or sensors to show on this device.",
+          "hide_parts": "Only the combined device shows in lists; its parts stay out of the way."
         }
       }
     },
@@ -124,12 +124,12 @@
       "extras": {
         "title": "Extras",
         "data": {
-          "extras": "Extra entities",
+          "extras": "Also show",
           "hide_parts": "Hide the parts"
         },
         "data_description": {
-          "extras": "Shown on this device too.",
-          "hide_parts": "From entity lists, while they're part of this device."
+          "extras": "Other switches or sensors to show on this device.",
+          "hide_parts": "Only the combined device shows in lists; its parts stay out of the way."
         }
       }
     },
