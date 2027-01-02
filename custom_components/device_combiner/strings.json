@@ -135,7 +135,8 @@
     },
     "error": {
       "no_parts": "Pick at least one part.",
-      "no_name": "Give it a name."
+      "no_name": "Give it a name.",
+      "own_part": "It can't be one of its own parts."
     }
   },
   "selector": {

@@ -56,8 +56,25 @@ _VOLUME_SET = MediaPlayerEntityFeature.VOLUME_SET
 _SELECT_SOURCE = MediaPlayerEntityFeature.SELECT_SOURCE
 
 
-def _entities(domains: list[str], multiple: bool = True) -> selector.EntitySelector:
-    return selector.EntitySelector(selector.EntitySelectorConfig(domain=domains, multiple=multiple))
+def _entities(domains: list[str], exclude: list[str] | None = None) -> selector.EntitySelector:
+    return selector.EntitySelector(selector.EntitySelectorConfig(
+        domain=domains, multiple=True, exclude_entities=exclude or []))
+
+
+def _input_names(hass: HomeAssistant, current: dict, own: list[str] | None = None) -> list[str]:
+    """The inputs the input parts list, so they can be picked instead of typed.
+
+    A TV that's off lists none; the combined player remembers them."""
+    names: list[str] = []
+    for entity_id in [*(current.get(ROLE_SOURCE) or []), *(own or [])]:
+        state = hass.states.get(entity_id)
+        for name in (state.attributes.get("source_list") or []) if state else []:
+            if name not in names:
+                names.append(str(name))
+    for name in current.get(CONF_MEDIA_SOURCES) or []:
+        if name not in names:
+            names.append(name)
+    return names
 
 
 def _suggest(value) -> dict | None:
@@ -139,13 +156,15 @@ def suggest_roles(hass: HomeAssistant, kind: str, devices: list[str]) -> dict[st
     return {role: value for role, value in suggestions.items() if value}
 
 
-def _roles_schema(kind: str, current: dict) -> vol.Schema:
+def _roles_schema(hass: HomeAssistant, kind: str, current: dict, own: list[str] | None = None) -> vol.Schema:
     fields: dict = {}
     for role in KIND_ROLES[kind]:
-        fields[vol.Optional(role, description=_suggest(current.get(role)))] = _entities(ROLE_DOMAINS[role])
+        fields[vol.Optional(role, description=_suggest(current.get(role)))] = _entities(ROLE_DOMAINS[role], own)
     if kind == KIND_MEDIA_PLAYER:
         fields[vol.Optional(CONF_MEDIA_SOURCES, description=_suggest(current.get(CONF_MEDIA_SOURCES)))] = (
-            selector.TextSelector(selector.TextSelectorConfig(multiple=True)))
+            selector.SelectSelector(selector.SelectSelectorConfig(
+                options=_input_names(hass, current, own), multiple=True, custom_value=True,
+                mode=selector.SelectSelectorMode.DROPDOWN)))
     if kind in KINDS_WITH_WAIT:
         fields[vol.Optional(CONF_POWER_ON_WAIT, default=current.get(CONF_POWER_ON_WAIT, DEFAULT_POWER_ON_WAIT))] = (
             selector.NumberSelector(selector.NumberSelectorConfig(
@@ -153,9 +172,9 @@ def _roles_schema(kind: str, current: dict) -> vol.Schema:
     return vol.Schema(fields)
 
 
-def _extras_schema(current: dict) -> vol.Schema:
+def _extras_schema(current: dict, own: list[str] | None = None) -> vol.Schema:
     return vol.Schema({
-        vol.Optional(CONF_EXTRAS, description=_suggest(current.get(CONF_EXTRAS))): _entities(EXTRA_DOMAINS),
+        vol.Optional(CONF_EXTRAS, description=_suggest(current.get(CONF_EXTRAS))): _entities(EXTRA_DOMAINS, own),
         vol.Optional(CONF_HIDE_PARTS, default=current.get(CONF_HIDE_PARTS, True)): selector.BooleanSelector(),
     })
 
@@ -164,9 +183,12 @@ def _clean(user_input: dict) -> dict:
     return {k: v for k, v in user_input.items() if v not in (None, "", [])}
 
 
-def _check_roles(kind: str, data: dict) -> dict[str, str]:
+def _check_roles(kind: str, data: dict, own: list[str] | None = None) -> dict[str, str]:
     if not any(data.get(role) for role in KIND_ROLES[kind]):
         return {"base": "no_parts"}
+    if own and any(entity in own for role in KIND_ROLES[kind] for entity in data.get(role) or []):
+        # Its own entity as one of its parts would call itself forever.
+        return {"base": "own_part"}
     return {}
 
 
@@ -206,7 +228,7 @@ class DeviceCombinerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             current = roles
         else:
             current = suggest_roles(self.hass, kind, getattr(self, "_devices", []))
-        return self.async_show_form(step_id="roles", data_schema=_roles_schema(kind, current), errors=errors,
+        return self.async_show_form(step_id="roles", data_schema=_roles_schema(self.hass, kind, current), errors=errors,
                                     description_placeholders={"name": self._data[CONF_NAME]})
 
     async def async_step_extras(self, user_input: dict[str, Any] | None = None):
@@ -230,21 +252,27 @@ class DeviceCombinerOptionsFlow(config_entries.OptionsFlow):
         # What it runs on: options replace the setup answers, so a cleared role stays cleared.
         return dict(self.config_entry.options or self.config_entry.data)
 
+    def _own(self) -> list[str]:
+        """This device's own entities, which can't be its parts."""
+        return [e.entity_id for e in er.async_entries_for_config_entry(er.async_get(self.hass),
+                                                                        self.config_entry.entry_id)]
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None):
         kind = self.config_entry.data[CONF_KIND]
         errors = {}
         if user_input is not None:
             roles = _clean(user_input)
-            errors = _check_roles(kind, roles)
+            errors = _check_roles(kind, roles, self._own())
             if not errors:
                 self._options = roles
                 return await self.async_step_extras()
         current = _clean(user_input) if user_input else self._current()
-        return self.async_show_form(step_id="init", errors=errors, data_schema=_roles_schema(kind, current))
+        return self.async_show_form(step_id="init", errors=errors,
+                                    data_schema=_roles_schema(self.hass, kind, current, self._own()))
 
     async def async_step_extras(self, user_input: dict[str, Any] | None = None):
         if user_input is not None:
             options = {**self._options, **_clean(user_input)}
             options.setdefault(CONF_HIDE_PARTS, False)
             return self.async_create_entry(title="", data=options)
-        return self.async_show_form(step_id="extras", data_schema=_extras_schema(self._current()))
+        return self.async_show_form(step_id="extras", data_schema=_extras_schema(self._current(), self._own()))

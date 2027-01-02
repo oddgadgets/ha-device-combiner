@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pytest
+from homeassistant.data_entry_flow import InvalidData
 from homeassistant.core import ServiceCall
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -256,3 +257,17 @@ async def test_volume_from_a_number_and_a_part_that_was_deleted(hass, parts):
     assert parts.calls("number.amp_volume")[-1][2] == {"value": 40}
     await _entity(hass, COMBINED).async_volume_up()
     assert parts.calls("number.amp_volume")[-1][2] == {"value": 41}
+
+
+async def test_configure_lists_the_inputs_and_refuses_itself_as_a_part(hass, parts):
+    parts.set(TV, "on", **TV_ON)
+    entry = await _setup(hass, parts)
+    parts.set(TV, "off")  # the TV lists no inputs while it's off; the combined player remembers them
+    await hass.async_block_till_done()
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    schema = {str(key): value for key, value in result["data_schema"].schema.items()}
+    options = [o["value"] if isinstance(o, dict) else o for o in schema["media_sources"].config["options"]]
+    assert {"Live TV", "HDMI 1", "HDMI 2"} <= set(options)
+    with pytest.raises(InvalidData):  # its own entity isn't offered as a part
+        await hass.config_entries.options.async_configure(
+            result["flow_id"], {"power_state": [COMBINED], "source": [TV]})
