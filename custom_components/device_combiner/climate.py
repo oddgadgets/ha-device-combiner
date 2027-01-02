@@ -18,7 +18,7 @@ from homeassistant.const import ATTR_TEMPERATURE
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .combiner import Combiner
+from .combiner import Combiner, mode_options, mode_value
 from .const import (
     ROLE_CURRENT_TEMPERATURE,
     ROLE_FAN_MODE,
@@ -78,7 +78,7 @@ class CombinedClimate(MainEntity, ClimateEntity):
         part = self._mode_part()
         if part is None:
             return {}
-        names = part.attributes.get("hvac_modes" if part.domain == "climate" else "options") or []
+        names = mode_options(part, "climate", "hvac_mode")
         modes: dict[HVACMode, str] = {}
         for name in names:
             mode = _as_mode(name)
@@ -170,14 +170,14 @@ class CombinedClimate(MainEntity, ClimateEntity):
         part = self._fan_part()
         if part is None:
             return None
-        return part.attributes.get("fan_modes" if part.domain == "climate" else "options") or None
+        return mode_options(part, "climate", "fan_mode") or None
 
     @property
     def fan_mode(self) -> str | None:
         part = self._fan_part()
         if part is None:
             return None
-        return part.attributes.get("fan_mode") if part.domain == "climate" else part.state
+        return mode_value(part, "climate", "fan_mode")
 
     # ---- actions --------------------------------------------------------
     async def async_turn_on(self) -> None:
@@ -204,10 +204,7 @@ class CombinedClimate(MainEntity, ClimateEntity):
         part = self._mode_part()
         if name is None or part is None:
             return
-        if part.domain == "climate":
-            await self.combiner.async_call(part.entity_id, "set_hvac_mode", {"hvac_mode": name})
-        else:
-            await self.combiner.async_call(part.entity_id, "select_option", {"option": name})
+        await self.combiner.async_set_mode(part, "climate", "hvac_mode", name)
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         if (mode := kwargs.get(ATTR_HVAC_MODE)) is not None:
@@ -227,7 +224,4 @@ class CombinedClimate(MainEntity, ClimateEntity):
         part = self._fan_part()
         if part is None:
             return
-        if part.domain == "climate":
-            await self.combiner.async_call(part.entity_id, "set_fan_mode", {"fan_mode": fan_mode})
-        else:
-            await self.combiner.async_call(part.entity_id, "select_option", {"option": fan_mode})
+        await self.combiner.async_set_mode(part, "climate", "fan_mode", fan_mode)

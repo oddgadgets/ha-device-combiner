@@ -57,6 +57,16 @@ def as_list(value) -> list[str]:
 # ---- numbers as fractions --------------------------------------------------
 # A number part (volume, brightness, speed, position) is read and set as 0..1 of
 # its own range, rounded to its step. A sensor has no range: it reads as 0..100.
+def mode_options(state: State, native: str, attr: str) -> list[str]:
+    """A mode part's choices: the device's own (its `<attr>s`) or a select's options."""
+    return list(state.attributes.get(f"{attr}s" if state.domain == native else "options") or [])
+
+
+def mode_value(state: State, native: str, attr: str) -> str | None:
+    """A mode part's current choice."""
+    return state.attributes.get(attr) if state.domain == native else state.state
+
+
 def number_range(state: State) -> tuple[float, float, float]:
     if state.domain == "sensor":
         return 0.0, 100.0, 1.0
@@ -202,6 +212,13 @@ class Combiner:
         if state.domain == "media_player":
             return state.attributes.get("source")
         return state.state
+
+    async def async_set_mode(self, state: State, native: str, attr: str, value: str) -> None:
+        """Pick a choice on a mode part: the device's own `set_<attr>`, or the select's option."""
+        if state.domain == native:
+            await self.async_call(state.entity_id, f"set_{attr}", {attr: value})
+        else:
+            await self.async_call(state.entity_id, "select_option", {"option": value})
 
     async def async_call(self, entity_id: str, service: str, data: dict | None = None) -> None:
         domain = entity_id.split(".", 1)[0]

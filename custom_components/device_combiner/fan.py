@@ -16,7 +16,7 @@ from homeassistant.util.percentage import (
     percentage_to_ordered_list_item,
 )
 
-from .combiner import Combiner, fraction, number_range, number_value
+from .combiner import Combiner, fraction, mode_options, mode_value, number_range, number_value
 from .const import (
     ROLE_OSCILLATE,
     ROLE_POWER_OFF,
@@ -105,14 +105,14 @@ class CombinedFan(MainEntity, FanEntity):
         state = self._preset()
         if state is None:
             return None
-        return state.attributes.get("preset_modes" if state.domain == "fan" else "options") or None
+        return mode_options(state, "fan", "preset_mode") or None
 
     @property
     def preset_mode(self) -> str | None:
         state = self._preset()
         if state is None:
             return None
-        return state.attributes.get("preset_mode") if state.domain == "fan" else state.state
+        return mode_value(state, "fan", "preset_mode")
 
     @property
     def supported_features(self) -> FanEntityFeature:
@@ -204,7 +204,4 @@ class CombinedFan(MainEntity, FanEntity):
         state = self._preset()
         if state is None:
             return
-        if state.domain == "fan":
-            await self.combiner.async_call(state.entity_id, "set_preset_mode", {"preset_mode": preset_mode})
-        else:
-            await self.combiner.async_call(state.entity_id, "select_option", {"option": preset_mode})
+        await self.combiner.async_set_mode(state, "fan", "preset_mode", preset_mode)
